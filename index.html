@@ -262,8 +262,15 @@ async function refresh(){
   info.textContent='₹'+t.refund+' refunded (demo) · '+t.receipt.slice(0,10)
   a.append(info,btn("View receipt",()=>viewReceipt(t,s.events[t.event]),"pay"))
  }
- $(['held','confirmed'].includes(t.state)?'mine':'history').append(a)
+ if(t.state==='confirmed'){
+  const entry=document.createElement('article')
+  entry.append(l.cloneNode(true))
+  $('history').append(entry)
  }
+ if(t.state==='held'||t.state==='confirmed')$('mine').append(a)
+ else $('history').append(a)
+ }
+ if(!$('history').children.length)$('history').textContent='Confirmed bookings, cancellations, declines and expired holds will appear here.'
  if(!$('mine').children.length)$('mine').textContent='Pick a seat to start checkout. Your passes will appear here.'
  revision=next
  }catch(e){$('msg').textContent=e.message}
