@@ -1,0 +1,298 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeatLock / Box office</title>
+<style>
+*{box-sizing:border-box}body{background:#10151b;color:#f2f5fa;margin:auto;max-width:1080px;padding:4vw;font:16px system-ui}header,nav,article{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #343c43;padding-bottom:20px}strong{font-size:24px;margin-right:auto}b,a,#msg{color:#c7fa83}button,input,select{font:inherit;font-size:14px;padding:11px;border:0;border-radius:8px;background:#29343f;color:white}button,select,summary{cursor:pointer}button:hover{outline:2px solid white}button:disabled{opacity:.48;cursor:default}button.active,.pay{background:#c7fa83;color:#112115;font-weight:bold}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.05em;margin:12px 0}p,small{color:#afbecc}main{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}section,article,details{padding:20px;background:#1b232e;border-radius:16px;margin:12px 0}article{padding:14px}aside{letter-spacing:4px;text-align:center;border-top:3px solid #aac3dc;padding:14px;margin:12px auto;width:74%;font-size:11px}.row{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.row button{padding:13px 0;background:#374d40;border-bottom:4px solid #c7fa83;color:#cbffa1}.row .held{background:#875d26;border-color:orange;color:white}.row .confirmed{background:#465161;border-color:#788494;color:white}article span{width:100%}input{max-width:100%;margin:5px 0}#msg{min-height:24px}summary{padding:6px 0}@media(max-width:760px){main{display:block}section{padding:12px}.row{gap:3px}}
+:root{--lime:#d2ff72;--edge:#31353e;color-scheme:dark}
+body{background:#0d0e13;max-width:1240px;padding:24px 4vw 70px;font-family:Inter,"Segoe UI",sans-serif}
+header{border:0;padding-bottom:32px;gap:22px}header a{font-size:14px;color:#d0d2d8;text-decoration:none}header a:hover{color:var(--lime)}
+strong{letter-spacing:-1px}strong b{display:inline-block;transform:rotate(-12deg);font-size:28px}
+button,input{background:#252730;border:1px solid var(--edge);border-radius:12px}
+#shows{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#shows button{position:relative;isolation:isolate;text-align:left;overflow:hidden;padding:20px;min-height:148px;display:flex;flex-direction:column;justify-content:space-between;align-items:start;color:white;font-weight:650;font-size:clamp(16px,1.6vw,23px);letter-spacing:-.6px;background:linear-gradient(120deg,#1b1737,#6442bd)}
+#shows button:nth-child(2){background:linear-gradient(120deg,#311626,#b84729)}
+#shows button:nth-child(3){background:linear-gradient(120deg,#082936,#147367)}
+#shows button.active{outline:2px solid var(--lime);outline-offset:2px}
+#shows button:before,#shows button:after{content:"";position:absolute;z-index:-1}
+#shows button:before{inset:0;background:linear-gradient(20deg,#090916d9,transparent 80%)}
+#shows button:after{right:-25px;top:-35px;width:170px;height:170px;border-radius:50%;background:repeating-radial-gradient(circle,#baafff 0 2px,transparent 3px 7px);transform:skew(-22deg);opacity:.73;transition:transform .35s}
+#shows button:nth-child(2):after{border-radius:0;background:repeating-linear-gradient(115deg,#ffb478 0 8px,transparent 8px 17px);transform:perspective(180px) rotateY(-40deg);right:5px}
+#shows button:nth-child(3):after{background:radial-gradient(circle at 35% 26%,#fff,#bde865 36%,#347159 70%);border:2px dashed white;height:115px;width:115px;right:12px;top:-15px;box-shadow:0 0 0 16px #ffffff12,0 0 0 32px #ffffff10}
+#shows button:hover:after{transform:scale(1.08)}
+#shows small,.eyebrow{font:600 11px monospace;letter-spacing:1.6px;color:#fff}
+.eyebrow{color:var(--lime);margin:8px 0 18px}
+h1{font-size:clamp(30px,4vw,48px);margin:34px 0 8px}
+section,article,details,dialog,.panel{background:#17191f;border:1px solid var(--edge);border-radius:18px;padding:22px}
+main{align-items:start;grid-template-columns:1.6fr 1fr}
+.panel{margin:12px 0}h2{margin:0 0 8px;letter-spacing:-.8px}
+aside{border-radius:50%;border-color:#b5a3ff;background:linear-gradient(#9f8bff20,transparent);color:#bdb3ea}
+.row{gap:9px;grid-template-columns:repeat(4,1fr) 12px repeat(4,1fr)}
+.row button:nth-child(5){grid-column:6}
+.row button{border:1px solid #536b45;border-bottom:4px solid #95be6c;background:#293628;border-radius:12px 12px 5px 5px;transition:background .18s}
+.row button:enabled:hover{background:var(--lime);color:#0d1710}
+#map p{font-size:13px;color:#d5dae0}#left{margin:24px 0 0;color:var(--lime)}
+#mine{margin-top:16px;color:#b4b8c2;font-size:14px}
+article{background:#20232b;padding:15px;line-height:1.6;gap:6px}article button{font-size:13px;padding:10px}
+article .pay{background:var(--lime)}#msg{margin-top:10px;font-size:14px}
+dialog{max-width:min(390px,92vw)}dialog::backdrop{background:#050610bf;backdrop-filter:blur(5px)}
+dialog input{width:100%}#err{color:#ffae8b}
+#report .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#report article{display:block}#report strong{display:block;color:var(--lime);margin:6px 0}
+meter{display:block;width:100%;height:19px;accent-color:var(--lime)}
+@media(max-width:800px){main{display:block}#report .cards{display:block}header{gap:10px}#shows{gap:8px}#shows button{padding:10px;min-height:122px}#shows button:after{opacity:.38}#shows small{font-size:9px;letter-spacing:0}section,.panel,details{padding:13px}.row{gap:4px;grid-template-columns:repeat(4,1fr) 4px repeat(4,1fr)}.row button{font-size:12px}header a{font-size:12px}}
+@media(max-width:540px){header a{display:none}#shows button{font-size:15px}#shows button:nth-child(3):after{width:72px;height:72px}#shows button:before{background:linear-gradient(0deg,#080911,transparent)}}
+#days{position:relative;display:flex;gap:8px;overflow-x:auto;padding:5px 2px 10px;scrollbar-width:thin}
+#days button{flex:0 0 70px;padding:9px 4px}#days span{display:block;font-size:12px}#days span:nth-child(2){font-size:22px;margin:3px}
+#receiptDialog{overflow-wrap:anywhere}#receiptBody p{color:#eef0f2;margin:10px 0}#receiptBody b{font:12px monospace}
+#jump{margin-top:14px;color:var(--lime)}#month{font-weight:600}
+.oval{position:relative;width:100%;max-width:630px;margin:auto}
+.oval svg{display:block;width:100%;cursor:pointer}.oval .selected{fill:#56783c;stroke:#d2ff72;stroke-width:4}
+.oval button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;background:#101a26ed;color:white;padding:3px;width:13.6%;height:15%;line-height:1;font-weight:700;font-size:clamp(12px,2.1vw,18px)}
+.oval button.active{background:#d2ff72;color:#101a26}
+.oval small{color:inherit;font:500 clamp(9px,1.3vw,12px) system-ui}
+#tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tiers button{padding:12px 2px;background:#263e31;color:#cdffa5;border-bottom:3px solid #9adf7d;font-size:clamp(12px,1.4vw,15px)}
+#tiers span{display:block;margin-top:6px}
+#tiers button.held{background:#705221;border-color:orange;color:white}
+#tiers button.confirmed{background:#49515e;border-color:#888;color:white}
+#standTitle{margin:14px 0;font-size:19px}
+</style>
+<header><strong><b>◩</b> SeatLock</strong><a href="#shows">Events</a><a href="#wallet">My tickets</a><a href="/docs">API docs</a><button id="account">Guest</button></header>
+<dialog id="login"><form id="form"><h2>Account</h2>Use a demo password. Guest bookings stay with the guest session and cannot transfer to your account.<p><input id="user" required placeholder="Username"><br><input id="pwd" required type="password" minlength="10" placeholder="Password · 10+ characters"></p><button value="login">Sign in</button> <button value="register">Register</button><p id="err"></p></form><button id="out">Switch to guest</button> <button onclick="this.parentNode.close()">Close</button></dialog>
+<p class="eyebrow">CHOOSE YOUR EVENT</p><nav id="shows"></nav><h1 id="title"></h1>
+<nav style="margin:22px 0 8px;justify-content:space-between"><span id="month"></span><label>Calendar <input type="date" id="date"></label></nav>
+<div id="days" aria-label="Next 30 days"></div>
+<nav id="times" aria-label="Showtime" style="margin:18px 0"></nav><small>Choose a green seat to hold it for 60 seconds. Amber seats are held. Grey seats are booked.</small>
+<div id="msg" role="status"></div>
+<main><section><aside id="stage">STAGE</aside><div id="ground" hidden><b>Capital Cricket · Stadium map</b><p>Pick a stand around the oval, then choose a seat below. Each number shows free seats.</p><div class="oval"><svg viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<pattern id="grass" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="42" height="42" fill="#25845c"/><rect width="21" height="42" fill="#309567"/></pattern>
+<radialGradient id="shade"><stop offset="0%" stop-color="#d6fc89" stop-opacity=".32"/><stop offset="77%" stop-color="#143622" stop-opacity=".08"/><stop offset="100%" stop-color="#031a1c" stop-opacity=".55"/></radialGradient>
+<pattern id="crowd" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#b3c7d9" opacity=".35"/><circle cx="6" cy="6" r="1.5" fill="#c0defa" opacity=".24"/></pattern>
+</defs>
+<ellipse cx="320" cy="260" rx="310" ry="251" fill="#0b121d" stroke="#46566a" stroke-width="3"/><path class="wedge" data-zone="0" d="M208.5,35.3 A300,242 0 0 1 431.5,35.3 L391.4,116.2 A192.0,154.88 0 0 0 248.6,116.2 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M209.0,36.5 A298.5,240.79 0 0 1 431.0,36.5 L392.5,114.0 A195.0,157.3 0 0 0 247.5,114.0 Z" fill="url(#crowd)"/><path d="M243.8,104.7 A206.99999999999997,166.98 0 0 1 396.2,104.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M236.1,89.0 A228.0,183.92000000000002 0 0 1 403.9,89.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M218.4,53.0 A276.0,222.64000000000001 0 0 1 421.6,53.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M213.4,42.9 A289.5,233.53 0 0 1 426.6,42.9" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="1" d="M438.1,37.5 A300,242 0 0 1 595.8,164.8 L496.5,199.0 A192.0,154.88 0 0 0 395.6,117.6 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M437.5,38.6 A298.5,240.79 0 0 1 594.4,165.2 L499.3,198.1 A195.0,157.3 0 0 0 396.7,115.4 Z" fill="url(#crowd)"/><path d="M402.2,106.8 A206.99999999999997,166.98 0 0 1 510.0,193.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M410.5,91.2 A228.0,183.92000000000002 0 0 1 529.2,187.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M429.6,55.7 A276.0,222.64000000000001 0 0 1 573.3,171.6" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M435.0,45.7 A289.5,233.53 0 0 1 585.7,167.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="2" d="M598.5,170.0 A300,242 0 0 1 598.5,350.0 L498.2,317.6 A192.0,154.88 0 0 0 498.2,202.4 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M597.1,170.5 A298.5,240.79 0 0 1 597.1,349.5 L501.0,318.5 A195.0,157.3 0 0 0 501.0,201.5 Z" fill="url(#crowd)"/><path d="M512.5,198.5 A206.99999999999997,166.98 0 0 1 512.5,321.5" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M532.0,192.3 A228.0,183.92000000000002 0 0 1 532.0,327.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M576.6,178.0 A276.0,222.64000000000001 0 0 1 576.6,342.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M589.2,174.0 A289.5,233.53 0 0 1 589.2,346.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="3" d="M595.8,355.2 A300,242 0 0 1 438.1,482.5 L395.6,402.4 A192.0,154.88 0 0 0 496.5,321.0 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M594.4,354.8 A298.5,240.79 0 0 1 437.5,481.4 L396.7,404.6 A195.0,157.3 0 0 0 499.3,321.9 Z" fill="url(#crowd)"/><path d="M510.0,326.3 A206.99999999999997,166.98 0 0 1 402.2,413.2" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M529.2,333.0 A228.0,183.92000000000002 0 0 1 410.5,428.8" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M573.3,348.4 A276.0,222.64000000000001 0 0 1 429.6,464.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M585.7,352.7 A289.5,233.53 0 0 1 435.0,474.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="4" d="M431.5,484.7 A300,242 0 0 1 208.5,484.7 L248.6,403.8 A192.0,154.88 0 0 0 391.4,403.8 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M431.0,483.5 A298.5,240.79 0 0 1 209.0,483.5 L247.5,406.0 A195.0,157.3 0 0 0 392.5,406.0 Z" fill="url(#crowd)"/><path d="M396.2,415.3 A206.99999999999997,166.98 0 0 1 243.8,415.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M403.9,431.0 A228.0,183.92000000000002 0 0 1 236.1,431.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M421.6,467.0 A276.0,222.64000000000001 0 0 1 218.4,467.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M426.6,477.1 A289.5,233.53 0 0 1 213.4,477.1" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="5" d="M201.9,482.5 A300,242 0 0 1 44.2,355.2 L143.5,321.0 A192.0,154.88 0 0 0 244.4,402.4 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M202.5,481.4 A298.5,240.79 0 0 1 45.6,354.8 L140.7,321.9 A195.0,157.3 0 0 0 243.3,404.6 Z" fill="url(#crowd)"/><path d="M237.8,413.2 A206.99999999999997,166.98 0 0 1 130.0,326.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M229.5,428.8 A228.0,183.92000000000002 0 0 1 110.8,333.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M210.4,464.3 A276.0,222.64000000000001 0 0 1 66.7,348.4" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M205.0,474.3 A289.5,233.53 0 0 1 54.3,352.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="6" d="M41.5,350.0 A300,242 0 0 1 41.5,170.0 L141.8,202.4 A192.0,154.88 0 0 0 141.8,317.6 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M42.9,349.5 A298.5,240.79 0 0 1 42.9,170.5 L139.0,201.5 A195.0,157.3 0 0 0 139.0,318.5 Z" fill="url(#crowd)"/><path d="M127.5,321.5 A206.99999999999997,166.98 0 0 1 127.5,198.5" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M108.0,327.7 A228.0,183.92000000000002 0 0 1 108.0,192.3" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M63.4,342.0 A276.0,222.64000000000001 0 0 1 63.4,178.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M50.8,346.0 A289.5,233.53 0 0 1 50.8,174.0" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path class="wedge" data-zone="7" d="M44.2,164.8 A300,242 0 0 1 201.9,37.5 L244.4,117.6 A192.0,154.88 0 0 0 143.5,199.0 Z" fill="#24394c" stroke="#516880" stroke-width="2"/><path d="M45.6,165.2 A298.5,240.79 0 0 1 202.5,38.6 L243.3,115.4 A195.0,157.3 0 0 0 140.7,198.1 Z" fill="url(#crowd)"/><path d="M130.0,193.7 A206.99999999999997,166.98 0 0 1 237.8,106.8" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M110.8,187.0 A228.0,183.92000000000002 0 0 1 229.5,91.2" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M66.7,171.6 A276.0,222.64000000000001 0 0 1 210.4,55.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><path d="M54.3,167.3 A289.5,233.53 0 0 1 205.0,45.7" fill="none" stroke="#a2d4ef" opacity=".28" stroke-width="2"/><g transform="translate(320 260)">
+<ellipse rx="188" ry="151" fill="url(#grass)" stroke="#c9e6c9" stroke-width="2"/>
+<ellipse rx="188" ry="151" fill="url(#shade)"/>
+<ellipse rx="175" ry="139" fill="none" stroke="#fffee0" stroke-width="2"/>
+<rect x="-80" y="-98" width="160" height="196" rx="80" fill="none" stroke="white" stroke-dasharray="5 5" opacity=".8"/>
+<rect x="-36" y="-65" width="72" height="130" rx="4" fill="#aab071" opacity=".7"/>
+<rect x="-16" y="-60" width="32" height="120" fill="#e4be82"/><g transform="scale(1 1)"><path d="M-22 44H22M-14 53H14M-14 43V60M14 43V60" stroke="white" stroke-width="2" fill="none"/><path d="M-4 50v7M0 50v7M4 50v7" stroke="#4c372b" stroke-width="2"/></g><g transform="scale(1 -1)"><path d="M-22 44H22M-14 53H14M-14 43V60M14 43V60" stroke="white" stroke-width="2" fill="none"/><path d="M-4 50v7M0 50v7M4 50v7" stroke="#4c372b" stroke-width="2"/></g></g></svg><button data-stand="0" style="left:50.000%;top:11.652%">N<small></small></button><button data-stand="1" style="left:77.312%;top:22.884%">NE<small></small></button><button data-stand="2" style="left:88.625%;top:50.000%">E<small></small></button><button data-stand="3" style="left:77.312%;top:77.116%">SE<small></small></button><button data-stand="4" style="left:50.000%;top:88.348%">S<small></small></button><button data-stand="5" style="left:22.688%;top:77.116%">SW<small></small></button><button data-stand="6" style="left:11.375%;top:50.000%">W<small></small></button><button data-stand="7" style="left:22.688%;top:22.884%">NW<small></small></button></div><h3 id="standTitle"></h3><div id="tiers"></div></div><div id="map"></div><p id="left"></p></section>
+<div class="panel" id="wallet"><h2>My tickets</h2><small>All shows · Simulated payments only</small><div id="mine"></div><button id="jump">History &amp; receipts ↓</button></div></main>
+<dialog id="receiptDialog"><h2>Refund receipt</h2><small>Simulated refund · No money transferred</small><div id="receiptBody"></div><button class="pay" id="save">Download PDF</button> <button onclick="this.parentNode.close()">Close</button></dialog>
+<details id="past"><summary>Booking history &amp; receipts</summary><div id="history"></div></details>
+<details><summary>Admin · Sales by event</summary><input id="key" type="password" placeholder="Admin key"><button id="stats">Refresh report</button><div id="report"></div></details>
+<script>
+const $=id=>document.getElementById(id)
+let ev=0,slot=null,busy=false,pending={},seq=0,revision=""
+async function api(path,method='GET',headers={},body){
+ const r=await fetch(path,{method,headers:{Authorization:'Bearer '+localStorage.sl3,...headers},body})
+ if(!r.ok){
+ if(r.status===401&&!path.startsWith('/account')){localStorage.removeItem('sl3');localStorage.removeItem('sl3name')}
+ const d=(await r.json()).detail
+ throw Error(typeof d==='string'?d:'Check the username and password format')
+ }
+ return (path.startsWith('/pass/')||path.startsWith('/receipt/'))?r.blob():r.json()
+}
+function btn(label,fn,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;return b
+}
+async function run(fn){
+ if(busy)return
+ busy=true
+ try{await fn()}catch(e){$('msg').textContent=e.message}finally{busy=false;refresh()}
+}
+function reserve(i,show){
+ if(show!==ev)return
+ const k=ev+'-'+slot+'-'+i
+ run(async()=>{
+ const t=await api('/holds?event='+ev+'&slot='+slot+'&seat='+i,'POST',{'Idempotency-Key':pending[k]??=crypto.randomUUID()})
+ delete pending[k];$('msg').textContent='Seat '+i+' · '+t.state
+ })
+}
+const fmt=(d,opts)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'})
+let days=[],calendarAt=0,dayIndex=0
+function chooseDay(i,id){
+ if(busy||!days[i])return
+ const option=days[i].options.find(o=>o.available&&(id===undefined||o.id===id))
+ if(!option){$('msg').textContent='No more shows on this date. Choose a later date.';$('date').value=days[dayIndex].date;return}
+ dayIndex=i;slot=option.id;revision='';$('ground').hidden=true;$('map').replaceChildren();$('msg').textContent='';renderDays();refresh()
+}
+function renderDays(){
+ const d=days[dayIndex],picker=$('date')
+ picker.min=days[0].date;picker.max=days.at(-1).date;picker.value=d.date
+ picker.onchange=()=>{const i=days.findIndex(x=>x.date===picker.value);if(i>=0&&!busy)chooseDay(i);else picker.value=d.date}
+ $('month').textContent=fmt(d.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+ $('days').replaceChildren(...days.map((x,i)=>{
+  const b=btn('',()=>chooseDay(i),i===dayIndex?'active':'')
+  b.disabled=!x.options.some(o=>o.available)
+  b.setAttribute('aria-pressed',i===dayIndex)
+  b.setAttribute('aria-label',fmt(x.date,{dateStyle:'full'}))
+  for(const v of [i===0?'Today':fmt(x.date,{weekday:'short'}),x.date.slice(-2),fmt(x.date,{month:'short'})]){
+   const line=document.createElement('span');line.textContent=v;b.append(line)
+  }
+  return b
+ }))
+ const strip=$('days'),active=strip.children[dayIndex]
+ strip.scrollLeft=active.offsetLeft-strip.clientWidth/2+active.clientWidth/2
+ $('times').replaceChildren(...d.options.map(o=>{
+  const b=btn(o.time,()=>chooseDay(dayIndex,o.id),slot===o.id?'active':'')
+  b.disabled=!o.available;return b
+ }))
+}
+async function syncDates(){
+ if(Date.now()-calendarAt<15000)return
+ const data=await api('/calendar')
+ calendarAt=Date.now()
+ if(JSON.stringify(data)===JSON.stringify(days))return
+ days=data
+ dayIndex=days.findIndex(d=>d.options.some(o=>o.id===slot&&o.available))
+ if(dayIndex<0){
+  dayIndex=days.findIndex(d=>d.options.some(o=>o.available))
+  slot=days[dayIndex].options.find(o=>o.available).id
+  $('map').replaceChildren();revision=''
+ }
+ renderDays()
+}
+function viewReceipt(t,name){
+ $('receiptBody').replaceChildren()
+ for(const [key,val] of [['Refund','₹'+t.refund.toLocaleString('en-IN')],['Event',name],['Show',t.showtime],['Seat',t.seat+standLabel(t)],['Processed',new Date(t.refunded_at*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'],['Receipt ID',t.receipt],['Ticket ID',t.id]]){
+  const line=document.createElement('p'),label=document.createElement('b')
+  label.textContent=key;line.append(label,document.createElement('br'),String(val));$('receiptBody').append(line)
+ }
+ $('save').onclick=async()=>{
+  try{
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(await api('/receipt/'+t.id))
+   a.download='SeatLock-refund-'+t.receipt.slice(0,10)+'.pdf';a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }catch(e){alert(e.message)}
+ }
+ $('receiptDialog').showModal()
+}
+$('jump').onclick=()=>{$('past').open=true;$('past').scrollIntoView({behavior:'smooth'})}
+
+const standNames=['North','North East','East','South East','South','South West','West','North West']
+let stand=1
+const standLabel=t=>t.event===2?' · '+standNames[(t.seat-1)%8]+' Stand':''
+function ground(s){
+ const oval=$('ground').querySelector('.oval')
+ const select=i=>{if(!busy&&ev===2){stand=i;ground(s)}}
+ oval.querySelectorAll('button').forEach((b,i)=>{
+  const free=[i,i+8,i+16].filter(x=>s.seats[x]==='free').length
+  b.querySelector('small').textContent=free+'/3'
+  b.classList.toggle('active',i===stand)
+  b.setAttribute('aria-pressed',i===stand)
+  b.setAttribute('aria-label',standNames[i]+' Stand, '+free+' seats available')
+  b.onclick=()=>select(i)
+  oval.querySelector('[data-zone="'+i+'"]').classList.toggle('selected',i===stand)
+ })
+ oval.querySelector('svg').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+  if(Math.hypot(x,y)>.30&&Math.hypot(x,y)<.49)select((Math.round(Math.atan2(x,-y)*4/Math.PI)+8)%8)
+ }
+ $('standTitle').textContent=standNames[stand]+' Stand'
+ $('tiers').replaceChildren(...s.prices.map((price,j)=>{
+   const seat=stand+1+8*j,state=s.seats[seat-1]
+   const b=btn(['Platinum','Gold','Silver'][j],()=>reserve(seat,2),state)
+   for(const text of ['Seat '+seat,state==='free'?'₹'+price:state==='held'?'Held':'Booked']){
+    const line=document.createElement('span');line.textContent=text;b.append(line)
+   }
+   b.disabled=state!=='free'
+   return b
+ }))
+}
+
+async function refresh(){
+ if(busy)return
+ const show=ev,request=++seq
+ try{
+ if(!localStorage.sl3)localStorage.sl3=(await api('/session','POST')).token
+ await syncDates()
+ const auth=localStorage.sl3
+ const [s,m]=await Promise.all([api('/inventory?event='+show+'&slot='+slot),api('/mine')])
+ if(request!==seq||show!==ev||busy||auth!==localStorage.sl3)return
+ $('account').textContent=localStorage.sl3name||'Guest · Sign in'
+ const next=JSON.stringify([show,slot,s.seats,m.tickets])
+ if(next===revision){
+   document.querySelectorAll('[data-exp]').forEach(n=>n.textContent=Math.max(0,n.dataset.exp-m.now)+'s left')
+   return
+ }
+ $('shows').replaceChildren(...s.events.map((name,i)=>{
+  const card=btn(name,()=>{if(busy||ev===i)return;ev=i;$('ground').hidden=true;$('map').replaceChildren();revision='';$('msg').textContent='';refresh()},i===show?'active':'')
+  const tag=document.createElement('small');tag.textContent=['01 / LIVE','02 / FILM','03 / SPORT'][i];card.prepend(tag);card.setAttribute('aria-pressed',i===show);return card
+ }))
+ $('title').textContent=s.events[show];$('stage').textContent=['STAGE','SCREEN','PITCH'][show]
+ $('map').replaceChildren()
+ $('stage').hidden=show===2
+ $('ground').hidden=show!==2
+ if(show===2)ground(s)
+ else s.prices.forEach((price,j)=>{
+ const p=document.createElement('p');p.textContent=['Platinum','Gold','Silver'][j]+' · ₹'+price
+ const row=document.createElement('div');row.className='row'
+ for(let i=j*8+1;i<=j*8+8;i++){
+ const b=btn(i,()=>reserve(i,show),s.seats[i-1]);b.setAttribute('aria-label','Seat '+i+', '+s.seats[i-1]+', ₹'+price);b.disabled=s.seats[i-1]!=='free';row.append(b)
+ }
+ $('map').append(p,row)
+ })
+ $('left').textContent=s.seats.filter(x=>x==='free').length+' of 24 available'
+ $('mine').replaceChildren();$('history').replaceChildren()
+ for(const t of [...m.tickets].sort((a,b)=>Number(b.state==='held')-Number(a.state==='held'))){
+ const a=document.createElement('article'),l=document.createElement('span')
+ l.textContent=s.events[t.event]+' · '+t.showtime+standLabel(t)+' · Seat '+t.seat+' · ₹'+t.price+' · '+(t.state==='held'?(t.expires-m.now)+'s left':t.state);a.append(l)
+ if(t.state==='held'){
+  l.textContent=s.events[t.event]+' · '+t.showtime+standLabel(t)+' · Seat '+t.seat+' · ₹'+t.price+' · '
+  const clock=document.createElement('b');clock.dataset.exp=t.expires;clock.textContent=(t.expires-m.now)+'s left';l.append(clock)
+ }
+ if(t.state==='held')for(const action of ['pay','decline','cancel'])a.append(btn(action==='pay'?'Pay ₹'+t.price:action,()=>run(async()=>{
+ const r=await api('/tickets/'+t.id+'/'+action,'POST');$('msg').textContent='Seat '+r.seat+' · '+r.state
+ }),action))
+ if(t.state==='confirmed')a.append(btn('Download QR pass',()=>run(async()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(await api('/pass/'+t.id));link.download='SeatLock-'+t.seat+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ })))
+ if(t.state==='confirmed')a.append(btn('Cancel & refund',()=>{
+  if(!confirm('Cancel '+s.events[t.event]+' · '+t.showtime+' · seat '+t.seat+'? This releases your seat and simulates a full ₹'+t.price+' refund.'))return
+  run(async()=>{
+   const result=await api('/refunds/'+t.id,'POST')
+   $('msg').textContent='Seat '+t.seat+' released · ₹'+result.amount+' simulated refund · Receipt '+result.receipt.slice(0,10)
+   $('msg').append(' ',btn('View receipt',()=>viewReceipt({...t,receipt:result.receipt,refund:result.amount,refunded_at:result.refunded_at},s.events[t.event])))
+   $('report').replaceChildren()
+  })
+ }))
+ if(t.receipt){
+  const info=document.createElement('b')
+  info.textContent='₹'+t.refund+' refunded (demo) · '+t.receipt.slice(0,10)
+  a.append(info,btn("View receipt",()=>viewReceipt(t,s.events[t.event]),"pay"))
+ }
+ $(['held','confirmed'].includes(t.state)?'mine':'history').append(a)
+ }
+ if(!$('mine').children.length)$('mine').textContent='Pick a seat to start checkout. Your passes will appear here.'
+ revision=next
+ }catch(e){$('msg').textContent=e.message}
+}
+$('account').onclick=()=>$('login').showModal()
+$('out').onclick=()=>{localStorage.removeItem('sl3');localStorage.removeItem('sl3name');location.reload()}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+ const r=await api('/account/'+e.submitter.value,'POST',{'Content-Type':'application/json'},JSON.stringify({name:$('user').value,password:$('pwd').value}))
+ localStorage.sl3=r.token;localStorage.sl3name=r.name;location.reload()
+ }catch(e){$('err').textContent=e.message}
+}
+$('stats').onclick=()=>run(async()=>{
+ $('report').replaceChildren()
+ const rows=await api('/stats','GET',{'X-Admin-Key':$('key').value})
+ const total=k=>rows.reduce((v,r)=>v+r[k],0)
+ const heading=document.createElement('h3')
+ heading.textContent='₹'+total('revenue').toLocaleString('en-IN')+' net demo sales · ₹'+total('refund_amount')+' refunded · '+total('upcoming')+' / '+total('capacity')+' upcoming seats booked · '+total('held')+' held'
+ const cards=document.createElement('div');cards.className='cards'
+ $('report').append(heading,cards)
+ for(const r of rows){
+  const card=document.createElement('article')
+  const amount=document.createElement('strong');amount.textContent='₹'+r.revenue.toLocaleString('en-IN')
+  const bar=document.createElement('meter');bar.max=r.capacity;bar.value=r.upcoming;bar.setAttribute('aria-label','Confirmed seats')
+  const detail=document.createElement('small');detail.textContent=r.held+' held · '+r.cancelled+' cancelled (including '+r.refunded+' refunded, ₹'+r.refund_amount+') · '+r.expired+' expired · '+r.declined+' declined'
+  card.append(r.show,amount,r.upcoming+'/'+r.capacity+' booked · '+Math.round(r.upcoming/r.capacity*100)+'%',bar,detail)
+  cards.append(card)
+ }
+})
+refresh();setInterval(refresh,2000)
+</script></html>

@@ -1,0 +1,41 @@
+name: seatlock-v3
+x-runtime: &runtime
+  build: .
+  environment:
+    DATABASE_URL: postgresql://seat:demo@db/seat
+    REDIS_URL: redis://cache:6379/0
+    JWT_SECRET: ${V3_JWT_SECRET:?Set JWT_SECRET before starting Compose}
+    ADMIN_KEY: ${V3_ADMIN_KEY:?Set ADMIN_KEY}
+  depends_on:
+    db:
+      condition: service_healthy
+    cache:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: seat
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "seat"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *runtime
+    ports: ["127.0.0.1:8003:8000"]
+  worker:
+    <<: *runtime
+    command: celery -A worker:worker worker -B --concurrency=1 --loglevel=info
+volumes:
+  data:

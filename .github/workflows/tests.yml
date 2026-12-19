@@ -1,0 +1,26 @@
+name: SeatLock integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run isolated services
+        run: |
+          python3 setup.py
+          docker compose up --build -d
+          curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8003/inventory
+      - name: Verify booking races, ownership, showtimes and refunds
+        run: |
+          docker compose exec -T web python - <<'PY'
+          import demo, httpx
+          with httpx.Client(base_url="http://127.0.0.1:8000", timeout=60) as client:
+              demo.test(client)
+              demo.test_refund(client)
+          PY
+      - name: Stop CI services
+        if: always()
+        run: docker compose down -v

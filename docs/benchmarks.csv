@@ -1,0 +1,5 @@
+users,duration_s,ramp_per_s,baseline_rps,optimized_rps,baseline_avg_ms,optimized_avg_ms,baseline_p95_ms,optimized_p95_ms,baseline_p99_ms,optimized_p99_ms,baseline_holds,optimized_holds,baseline_conflicts,optimized_conflicts
+10,60,5,18.62,20.05,38.82,10.68,150,20,370,39,358,387,5,5
+50,60,5,74.99,90.89,99.88,10.67,280,22,470,36,1334,1730,201,53
+100,60,5,84.85,143.72,422.11,66.94,850,220,1100,340,1086,2479,844,474
+200,245,1,76.44,145.35,932.29,234.63,2500,630,3800,880,3161,7816,4554,5993

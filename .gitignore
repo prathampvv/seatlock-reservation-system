@@ -1,0 +1,11 @@
+.env*
+*.pem
+*.key
+*.db*
+*.sqlite*
+.venv/
+__pycache__/
+*.pyc
+load-results/
+.vscode/
+*.log
