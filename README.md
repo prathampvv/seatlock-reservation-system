@@ -4,6 +4,10 @@
 
 A FastAPI ticket reservation service for concerts, cinema and cricket. Buyers pick a date, showtime and seat, then have 60 seconds to complete simulated checkout. A confirmed ticket includes a QR pass. Cancelling it releases the seat and generates a full simulated refund receipt.
 
+**[Try SeatLock live](https://seatlock-prathampvv.onrender.com)** · [API docs](https://seatlock-prathampvv.onrender.com/docs)
+
+The free Render demo may take a minute to wake up. Try a guest booking, download a QR pass, then cancel it to see the refund receipt in booking history. Demo data is temporary and resets when the service restarts. The local Docker setup includes accounts, PostgreSQL, Redis and Celery.
+
 ## Booking flow
 
 1. Pick a concert, film or cricket match from a rolling 30-day calendar. Each event has 6 PM and 9 PM shows in India time with independent seat maps.
@@ -72,7 +76,7 @@ All payments and refunds are simulated. The 30-day calendar uses India time. Tok
 
 ## About the author
 
-I'm Pratham Verma, a 2025 Computer Science and Engineering graduate from VIT Vellore specialising in Information Security.
+I'm Pratham Verma, a 2025 Computer Science and Engineering graduate from VIT Vellore specialising in Information Security. 
 
 I built SeatLock as a personal project to answer a question I had about ticket booking. When hundreds of people try to reserve seats at once, how can the system prevent double bookings without making everyone wait? I used Locust to test competing requests and measure how changes to PostgreSQL locking and connection pooling affected response times.
 
