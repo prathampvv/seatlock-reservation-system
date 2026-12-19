@@ -1,5 +1,7 @@
 # SeatLock | Concurrent ticket reservations
 
+[![SeatLock integration](https://github.com/prathampvv/seatlock-reservation-system/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/prathampvv/seatlock-reservation-system/actions/workflows/tests.yml)
+
 **Developed by [Pratham Verma](https://github.com/prathampvv)**
 
 A FastAPI ticket reservation service for concerts, cinema and cricket. Buyers pick a date, showtime and seat, then have 60 seconds to complete simulated checkout. A confirmed ticket includes a QR pass. Cancelling it releases the seat and generates a full simulated refund receipt.
@@ -8,12 +10,36 @@ A FastAPI ticket reservation service for concerts, cinema and cricket. Buyers pi
 
 The free Render demo may take a minute to wake up. Try a guest booking, download a QR pass, then cancel it to see the refund receipt in booking history. Demo data is temporary and resets when the service restarts. The local Docker setup includes accounts, PostgreSQL, Redis and Celery.
 
+## Application screenshots
+
+![SeatLock event picker with Midnight Sessions, Orbit Cinema and Capital Cricket](docs/events.webp)
+
+**Capital Cricket** · The East Stand has two seats left while the buyer holds seat 3. The countdown shows how long they have to complete checkout.
+
+![Stadium map with the East Stand highlighted and 57 seconds remaining at checkout](docs/stadium.webp)
+
 ## Booking flow
 
 1. Pick a concert, film or cricket match from a rolling 30-day calendar. Each event has 6 PM and 9 PM shows in India time with independent seat maps.
 2. Choose a seat. For Capital Cricket, select one of eight stands around the oval. Each stand has a Platinum (₹1,499), Gold (₹999) and Silver (₹499) seat.
 3. Confirm within 60 seconds to download a QR ticket. If checkout expires or the simulated payment fails, the seat becomes available again.
 4. Cancel a paid ticket to release the seat. Open **My tickets → History & receipts** to download the refund PDF. The admin report tracks net simulated sales, refunds and upcoming occupancy.
+
+## Architecture
+
+The local Docker setup uses PostgreSQL as the source of truth for seat availability. Redis handles request limits and queues cleanup jobs for Celery.
+
+```mermaid
+flowchart TD
+    UI[Browser] -->|Browse, hold, pay or cancel| API[FastAPI]
+    API -->|Check request limits| R[(Redis)]
+    API -->|Read inventory and record bookings and refunds| DB[(PostgreSQL)]
+    B[Celery Beat] -->|Queue cleanup every 10 seconds| R
+    R -->|Deliver cleanup job| W[Celery worker]
+    W -->|Expire unpaid holds| DB
+```
+
+The public Render demo uses guest sessions and temporary SQLite storage.
 
 ## Technology
 
